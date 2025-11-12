@@ -21,7 +21,7 @@ def fetch_dashboards(offset, limit, deleted) -> Sequence[Dashboard]:
 def execute_batch(limit, batch_size, deleted) -> List[Dashboard]:
     dashboards: List[Dashboard] = []
     offset = 0
-    with ThreadPoolExecutor(max_workers=10) as executor:
+    with ThreadPoolExecutor(max_workers=batch_size) as executor:
         while True:
             # Create a batch of offsets to fetch in parallel
             offsets = [offset + (i * limit) for i in range(batch_size)]
@@ -50,8 +50,8 @@ def execute_batch(limit, batch_size, deleted) -> List[Dashboard]:
     return dashboards
 
 
-active_dashboards = execute_batch(1, 1, True)
-deleted_dashboards = execute_batch(1, 1, False)
+active_dashboards = execute_batch(100, 10, True)
+deleted_dashboards = execute_batch(1, 10, False)
 
 print(len(active_dashboards))
 print(len(deleted_dashboards))
